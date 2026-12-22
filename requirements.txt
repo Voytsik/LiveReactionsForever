@@ -1,2 +1,1 @@
-requests
-Flask
+aiogram==3.34.0
