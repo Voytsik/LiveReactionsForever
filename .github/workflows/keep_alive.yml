@@ -1,19 +1,14 @@
-name: Ping Bot Daily
+name: Keep bot awake
 
 on:
   schedule:
-    # Хвилина 55, години з 5 до 19 включно, кожен день
-    - cron: '55 5-19 * * *'
-  workflow_dispatch:  # дозволяє запуск вручну з інтерфейсу GitHub
+    # Кожні 10 хв, 02:00–18:50 UTC (покриває 05:00–20:50 за Києвом узимку)
+    - cron: '*/10 2-18 * * *'
+  workflow_dispatch:
 
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Send HTTP request to bot's website
-        run: |
-          STATUS=$(curl -I -s -o /dev/null -w "%{http_code}" https://livereactionsforever.onrender.com/)
-          echo "HTTP status: $STATUS"
-          if [ "$STATUS" -ne 200 ]; then
-            echo "⚠️ Website returned non-200 status!" && exit 1
-          fi
+      - name: Ping
+        run: curl --fail --silent --show-error --max-time 120 --retry 2 https://livereactionsforever.onrender.com/
