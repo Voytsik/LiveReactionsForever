@@ -20,6 +20,14 @@ def setup_logging() -> None:
     handler.setFormatter(SafeFormatter("%(asctime)s - %(levelname)s - %(message)s"))
     logging.basicConfig(level=logging.INFO, handlers=[handler])
 
+    # без "Update id=... is handled"
+    logging.getLogger("aiogram.event").setLevel(logging.WARNING)
+
+    # без "Start polling", "Polling stopped" і "Received SIGTERM signal"
+    dispatcher = logging.getLogger("aiogram.dispatcher")
+    dispatcher.setLevel(logging.WARNING)
+    dispatcher.addFilter(lambda r: r.msg != "Received %s signal")
+
 
 async def start_web() -> web.AppRunner:
     """Сторінка для пінгу, щоб Render не засинав."""
@@ -53,5 +61,3 @@ async def main() -> None:
 
 if __name__ == "__main__":
     asyncio.run(main())
-
-logging.getLogger("aiogram.event").setLevel(logging.WARNING)
